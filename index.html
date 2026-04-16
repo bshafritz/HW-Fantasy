@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HW Fantasy Playoffs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.4/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body style="margin:0;background:#0b0c14">
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useCallback,useRef}=React;
+
+const SUPA_URL="https://zioetfocrhijucfmzhsv.supabase.co";
+const SUPA_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inppb2V0Zm9jcmhpanVjZm16aHN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYzNDU0MTMsImV4cCI6MjA5MTkyMTQxM30.KcHlb17XAd5E21ljhQSPDQpRz9_ToEBkjaRllFEAC8s";
+const sb=window.supabase.createClient(SUPA_URL,SUPA_KEY);
+window.storage={
+  get:async(k)=>{try{const{data}=await sb.from('scores').select('data').eq('id',k).single();return data?{value:JSON.stringify(data.data)}:null;}catch{return null;}},
+  set:async(k,v)=>{try{await sb.from('scores').upsert({id:k,data:JSON.parse(v),updated_at:new Date().toISOString()});return true;}catch{return null;}}
+};
+
+const ROUNDS=["Round 1","Quarterfinals","Semifinals","Finals"];
+const MG=7;
+const T={Thunder:{a:"OKC",c:"#007AC1",c2:"#EF6100"},Cavs:{a:"CLE",c:"#860038",c2:"#FDBB30"},Warriors:{a:"GSW",c:"#1D428A",c2:"#FFC72C"},Pacers:{a:"IND",c:"#002D62",c2:"#FDBB30"},Rockets:{a:"HOU",c:"#CE1141",c2:"#C4CED4"},Pistons:{a:"DET",c:"#C8102E",c2:"#1D42BA"},Celtics:{a:"BOS",c:"#007A33",c2:"#BA9653"},Clippers:{a:"LAC",c:"#C8102E",c2:"#1D428A"},Magic:{a:"ORL",c:"#0077C0",c2:"#C4CED4"},Knicks:{a:"NYK",c:"#F58426",c2:"#006BB6"},Lakers:{a:"LAL",c:"#552583",c2:"#FDB927"},Nuggets:{a:"DEN",c:"#0E2240",c2:"#FEC524"},Bucks:{a:"MIL",c:"#00471B",c2:"#EEE1C6"},"T-Wolves":{a:"MIN",c:"#0C2340",c2:"#78BE20"},"76ers":{a:"PHI",c:"#006BB6",c2:"#ED174C"},Suns:{a:"PHX",c:"#1D1160",c2:"#E56020"},Mavericks:{a:"DAL",c:"#00538C",c2:"#B8C4CA"},Heat:{a:"MIA",c:"#98002E",c2:"#F9A01B"},Spurs:{a:"SAS",c:"#C4CED4",c2:"#000000"},Hawks:{a:"ATL",c:"#E03A3E",c2:"#C1D32F"},Raptors:{a:"TOR",c:"#CE1141",c2:"#000000"},"Trail Blazers":{a:"POR",c:"#E03C31",c2:"#000000"}};
+const JN={"Shai Gilgeous-Alexander":2,"Darius Garland":10,"Steph Curry":30,"Tyrese Haliburton":0,"Jalen Green":4,"Cade Cunningham":2,"Alperen Sengun":28,"Bennedict Mathurin":0,"Jayson Tatum":0,"Kawhi Leonard":2,"Evan Mobley":4,"Pascal Siakam":43,"Norman Powell":24,"Jarrett Allen":31,"Paolo Banchero":5,"Josh Hart":3,"Luka Doncic":77,"Austin Reaves":15,"Kristaps Porzingis":8,"James Harden":1,"OG Anunoby":8,"Rui Hachimura":28,"Ivica Zubac":40,"Ty Jerome":16,"Donovan Mitchell":45,"Derrick White":9,"Jalen Brunson":11,"Payton Pritchard":11,"Jrue Holiday":4,"Deandre Hunter":12,"Luguentz Dort":5,"Isaiah Joe":11,"Jaylen Brown":7,"Jalen Williams":8,"Jimmy Butler":22,"Karl-Anthony Towns":32,"Anthony Edwards":5,"Mikal Bridges":25,"Myles Turner":33,"Franz Wagner":22,"Nikola Jokic":15,"LeBron James":23,"Chet Holmgren":7,"Giannis Antetokounmpo":34,"Jamal Murray":27,"Isaiah Hartenstein":55,"Aaron Wiggins":21,"Al Horford":42,"Kentavious Caldwell-Pope":5,"Donte DiVincenzo":4,"Damian Lillard":0,"Aaron Gordon":50,"Sam Hauser":30,"Devin Booker":1,"Michael Porter Jr":1,"Paul George":13,"Reggie Jackson":1,"Kyrie Irving":11,"Kevin Durant":7,"Bradley Beal":3,"Khris Middleton":22,"Brook Lopez":11,"PJ Washington":25,"Joel Embiid":21,"Christian Braun":0,"Rudy Gobert":27,"Tyrese Maxey":0,"Anthony Davis":3,"Tobias Harris":12,"Kevin Durant":7,"Ajay Mitchell":25,"Neemias Queta":88,"Nickeil Alexander-Walker":6,"Nikola Vucevic":9,"Onyeka Okongwu":17,"Stephon Castle":5,"RJ Barrett":9,"Duncan Robinson":55,"Jabari Smith":10,"Ausar Thompson":5,"Luka Garza":55,"Victor Wembanyama":1,"De'Aaron Fox":4,"Keldon Johnson":0,"Dylan Harper":2,"Daniss Jenkins":11,"Isaiah Stewart":28,"Jalen Duren":0,"Devin Vassell":24,"Julian Champaignie":15,"Harrison Barnes":40,"Brandon Ingram":3,"Julius Randle":30,"Deni Avdija":8,"Scottie Barnes":4,"Amen Thompson":1,"Cam Johnson":23,"Tim Hardaway":10,"Reed Sheppard":15,"Jalen Johnson":1,"Peyton Watson":8,"Max Strus":1,"CJ McCollum":3,"Jaylon Tyson":22};
+const SN={
+"2026":[
+{name:"Z",players:[{team:"Thunder",name:"Shai Gilgeous-Alexander"},{team:"Rockets",name:"Kevin Durant"},{team:"Celtics",name:"Payton Pritchard"},{team:"Thunder",name:"Ajay Mitchell"},{team:"Celtics",name:"Neemias Queta"},{team:"Hawks",name:"Nickeil Alexander-Walker"},{team:"Celtics",name:"Nikola Vucevic"},{team:"Hawks",name:"Onyeka Okongwu"}]},{name:"Berwa",players:[{team:"Celtics",name:"Jaylen Brown"},{team:"Spurs",name:"Stephon Castle"},{team:"Knicks",name:"Karl-Anthony Towns"},{team:"Raptors",name:"RJ Barrett"},{team:"Pistons",name:"Duncan Robinson"},{team:"Rockets",name:"Jabari Smith"},{team:"Pistons",name:"Ausar Thompson"},{team:"Celtics",name:"Luka Garza"}]},{name:"Beetz",players:[{team:"Spurs",name:"Victor Wembanyama"},{team:"Spurs",name:"De'Aaron Fox"},{team:"T-Wolves",name:"Anthony Edwards"},{team:"Pistons",name:"Tobias Harris"},{team:"Spurs",name:"Keldon Johnson"},{team:"Spurs",name:"Dylan Harper"},{team:"Pistons",name:"Daniss Jenkins"},{team:"Pistons",name:"Isaiah Stewart"}]},{name:"Goo",players:[{team:"Pistons",name:"Cade Cunningham"},{team:"Pistons",name:"Jalen Duren"},{team:"Celtics",name:"Derrick White"},{team:"Spurs",name:"Devin Vassell"},{team:"Spurs",name:"Julian Champaignie"},{team:"Celtics",name:"Sam Hauser"},{team:"Spurs",name:"Harrison Barnes"},{team:"Thunder",name:"Luguentz Dort"}]},{name:"BG",players:[{team:"Cavs",name:"Donovan Mitchell"},{team:"Knicks",name:"Jalen Brunson"},{team:"Rockets",name:"Alperen Sengun"},{team:"Raptors",name:"Brandon Ingram"},{team:"T-Wolves",name:"Julius Randle"},{team:"Knicks",name:"Josh Hart"},{team:"Trail Blazers",name:"Deni Avdija"},{team:"Raptors",name:"Scottie Barnes"}]},{name:"Lucas",players:[{team:"Celtics",name:"Jayson Tatum"},{team:"Nuggets",name:"Jamal Murray"},{team:"Cavs",name:"Evan Mobley"},{team:"Rockets",name:"Amen Thompson"},{team:"Nuggets",name:"Cam Johnson"},{team:"Nuggets",name:"Christian Braun"},{team:"Nuggets",name:"Tim Hardaway"},{team:"Rockets",name:"Reed Sheppard"}]},{name:"Drew",players:[{team:"Nuggets",name:"Nikola Jokic"},{team:"Cavs",name:"James Harden"},{team:"Hawks",name:"Jalen Johnson"},{team:"Nuggets",name:"Aaron Gordon"},{team:"Nuggets",name:"Peyton Watson"},{team:"Cavs",name:"Max Strus"},{team:"76ers",name:"Tyrese Maxey"},{team:"Hawks",name:"CJ McCollum"}]},{name:"Bus",players:[{team:"Thunder",name:"Chet Holmgren"},{team:"Thunder",name:"Jalen Williams"},{team:"Cavs",name:"Jarrett Allen"},{team:"Knicks",name:"OG Anunoby"},{team:"Thunder",name:"Isaiah Joe"},{team:"Knicks",name:"Mikal Bridges"},{team:"Cavs",name:"Jaylon Tyson"},{team:"Lakers",name:"LeBron James"}]}
+],
+"2025":[
+{name:"BG",players:[{team:"Thunder",name:"Shai Gilgeous-Alexander"},{team:"Cavs",name:"Darius Garland"},{team:"Warriors",name:"Steph Curry"},{team:"Pacers",name:"Tyrese Haliburton"},{team:"Rockets",name:"Jalen Green"},{team:"Pistons",name:"Cade Cunningham"},{team:"Rockets",name:"Alperen Sengun"},{team:"Pacers",name:"Bennedict Mathurin"}]},
+{name:"Drew",players:[{team:"Celtics",name:"Jayson Tatum"},{team:"Clippers",name:"Kawhi Leonard"},{team:"Cavs",name:"Evan Mobley"},{team:"Pacers",name:"Pascal Siakam"},{team:"Clippers",name:"Norman Powell"},{team:"Cavs",name:"Jarrett Allen"},{team:"Magic",name:"Paolo Banchero"},{team:"Knicks",name:"Josh Hart"}]},
+{name:"Benny",players:[{team:"Lakers",name:"Luka Doncic"},{team:"Lakers",name:"Austin Reaves"},{team:"Celtics",name:"Kristaps Porzingis"},{team:"Clippers",name:"James Harden"},{team:"Knicks",name:"OG Anunoby"},{team:"Lakers",name:"Rui Hachimura"},{team:"Clippers",name:"Ivica Zubac"},{team:"Cavs",name:"Ty Jerome"}]},
+{name:"Goo",players:[{team:"Cavs",name:"Donovan Mitchell"},{team:"Celtics",name:"Derrick White"},{team:"Knicks",name:"Jalen Brunson"},{team:"Celtics",name:"Payton Pritchard"},{team:"Celtics",name:"Jrue Holiday"},{team:"Cavs",name:"Deandre Hunter"},{team:"Thunder",name:"Luguentz Dort"},{team:"Thunder",name:"Isaiah Joe"}]},
+{name:"Bus",players:[{team:"Celtics",name:"Jaylen Brown"},{team:"Thunder",name:"Jalen Williams"},{team:"Warriors",name:"Jimmy Butler"},{team:"Knicks",name:"Karl-Anthony Towns"},{team:"T-Wolves",name:"Anthony Edwards"},{team:"Knicks",name:"Mikal Bridges"},{team:"Pacers",name:"Myles Turner"},{team:"Magic",name:"Franz Wagner"}]},
+{name:"Lucas",players:[{team:"Nuggets",name:"Nikola Jokic"},{team:"Lakers",name:"LeBron James"},{team:"Thunder",name:"Chet Holmgren"},{team:"Bucks",name:"Giannis Antetokounmpo"},{team:"Nuggets",name:"Jamal Murray"},{team:"Thunder",name:"Isaiah Hartenstein"},{team:"Thunder",name:"Aaron Wiggins"},{team:"Celtics",name:"Al Horford"}]}
+],
+"2024":[
+{name:"Goo",players:[{team:"Celtics",name:"Jayson Tatum"},{team:"Celtics",name:"Jrue Holiday"},{team:"Knicks",name:"Jalen Brunson"},{team:"Nuggets",name:"Kentavious Caldwell-Pope"},{team:"Cavs",name:"Donovan Mitchell"},{team:"Celtics",name:"Al Horford"},{team:"Knicks",name:"Donte DiVincenzo"},{team:"Knicks",name:"Josh Hart"}]},
+{name:"Z",players:[{team:"Celtics",name:"Jaylen Brown"},{team:"Celtics",name:"Derrick White"},{team:"Bucks",name:"Damian Lillard"},{team:"Nuggets",name:"Aaron Gordon"},{team:"Celtics",name:"Payton Pritchard"},{team:"Celtics",name:"Sam Hauser"},{team:"Pacers",name:"Tyrese Haliburton"},{team:"Knicks",name:"OG Anunoby"}]},
+{name:"Ben",players:[{team:"Nuggets",name:"Nikola Jokic"},{team:"Bucks",name:"Giannis Antetokounmpo"},{team:"Suns",name:"Devin Booker"},{team:"Nuggets",name:"Michael Porter Jr"},{team:"Thunder",name:"Jalen Williams"},{team:"Clippers",name:"Paul George"},{team:"Thunder",name:"Chet Holmgren"},{team:"Nuggets",name:"Reggie Jackson"}]},
+{name:"Benny",players:[{team:"Mavericks",name:"Luka Doncic"},{team:"Mavericks",name:"Kyrie Irving"},{team:"Suns",name:"Kevin Durant"},{team:"Suns",name:"Bradley Beal"},{team:"Bucks",name:"Khris Middleton"},{team:"Bucks",name:"Brook Lopez"},{team:"Pacers",name:"Pascal Siakam"},{team:"Mavericks",name:"PJ Washington"}]},
+{name:"Drew",players:[{team:"Nuggets",name:"Jamal Murray"},{team:"T-Wolves",name:"Anthony Edwards"},{team:"76ers",name:"Joel Embiid"},{team:"Clippers",name:"Kawhi Leonard"},{team:"Clippers",name:"James Harden"},{team:"Nuggets",name:"Christian Braun"},{team:"T-Wolves",name:"Rudy Gobert"},{team:"Magic",name:"Paolo Banchero"}]},
+{name:"Ari",players:[{team:"Thunder",name:"Shai Gilgeous-Alexander"},{team:"Celtics",name:"Kristaps Porzingis"},{team:"76ers",name:"Tyrese Maxey"},{team:"Lakers",name:"LeBron James"},{team:"T-Wolves",name:"Karl-Anthony Towns"},{team:"Lakers",name:"Anthony Davis"},{team:"76ers",name:"Tobias Harris"},{team:"Cavs",name:"Darius Garland"}]}
+]
+
+};
+const H2={"2024::Goo::Jayson Tatum":{0:[23,28,22,20,16,null,null],1:[18,25,33,33,25,null,null],2:[36,23,36,26,null,null,null],3:[16,18,31,15,null,null,null]},"2024::Goo::Jrue Holiday":{0:[6,9,3,11,10,null,null],1:[14,4,18,16,13,null,null],2:[28,15,14,17,null,null,null],3:[12,26,8,10,null,null,null]},"2024::Goo::Jalen Brunson":{0:[22,24,39,47,40,41,null],1:[43,29,26,19,44,31,null]},"2024::Goo::Kentavious Caldwell-Pope":{0:[12,6,5,14,5,null,null],1:[6,4,12,3,16,9,5]},"2024::Goo::Donovan Mitchell":{0:[30,23,13,18,28,50,39],1:[33,29,33,null,null,null,null]},"2024::Goo::Al Horford":{0:[10,6,9,7,8,null,null],1:[7,11,2,6,22,null,null],2:[15,6,23,7,null,null,null],3:[10,5,9,3,null,null,null]},"2024::Goo::Donte DiVincenzo":{0:[8,19,5,4,9,23,null],1:[25,28,35,7,8,17,39]},"2024::Goo::Josh Hart":{0:[22,21,20,8,18,16,null],1:[24,19,10,2,18,5,10]},"2024::Z::Jaylen Brown":{0:[17,33,22,17,25,null,null],1:[32,19,28,27,11,null,null],2:[26,40,24,29,null,null,null],3:[22,21,30,10,null,null,null]},"2024::Z::Derrick White":{0:[20,13,16,38,25,null,null],1:[25,10,12,5,18,null,null],2:[15,23,13,16,null,null,null],3:[15,18,16,6,null,null,null]},"2024::Z::Damian Lillard":{0:[35,34,28,null,null,28,null]},"2024::Z::Aaron Gordon":{0:[12,14,29,7,7,null,null],1:[9,20,13,27,18,12,4]},"2024::Z::Payton Pritchard":{0:[8,null,7,null,7,null,null],1:[16,13,5,11,11,null,null],2:[8,12,2,5,null,null,null],3:[null,3,null,11,null,null,null]},"2024::Z::Sam Hauser":{0:[12,6,5,null,17,null,null],1:[null,2,6,2,5,null,null],2:[null,2,null,5,null,null,null],3:[8,2,9,14,null,null,null]},"2024::Z::Tyrese Haliburton":{0:[9,12,18,24,16,17,null],1:[6,34,35,20,13,15,26],2:[25,10,null,null,null,null,null]},"2024::Z::OG Anunoby":{0:[11,10,17,16,17,19,null],1:[13,28,null,null,null,null,5]},"2024::Ben::Nikola Jokic":{0:[32,27,22,33,25,null,null],1:[32,16,24,35,40,22,34]},"2024::Ben::Giannis Antetokounmpo":{0:[null,null,null,null,null,null,null]},"2024::Ben::Devin Booker":{0:[18,20,23,49,null,null,null]},"2024::Ben::Michael Porter Jr":{0:[19,22,20,27,26,null,null],1:[20,9,21,4,6,8,7]},"2024::Ben::Jalen Williams":{0:[19,21,21,24,null,null,null],1:[18,20,16,14,12,22,null]},"2024::Ben::Paul George":{0:[22,22,7,33,15,18,null]},"2024::Ben::Chet Holmgren":{0:[15,26,6,14,null,null,null],1:[19,11,13,18,13,21,null]},"2024::Ben::Reggie Jackson":{0:[3,null,5,null,8,null,null],1:[5,3,6,6,10,null,null]},"2024::Benny::Luka Doncic":{0:[33,32,22,29,35,28,null],1:[19,29,27,18,31,29,null],2:[33,32,33,28,36,null,null],3:[30,32,27,29,null,null,null]},"2024::Benny::Kyrie Irving":{0:[31,22,21,40,14,30,null],1:[20,9,22,9,12,21,null],2:[30,20,33,16,36,null,null],3:[12,16,35,21,null,null,null]},"2024::Benny::Kevin Durant":{0:[31,18,25,33,null,null,null]},"2024::Benny::Bradley Beal":{0:[15,14,28,9,null,null,null]},"2024::Benny::Khris Middleton":{0:[23,15,42,25,29,14,null]},"2024::Benny::Brook Lopez":{0:[11,22,14,27,12,20,null]},"2024::Benny::Pascal Siakam":{0:[36,37,17,13,12,19,null],1:[19,14,26,14,22,25,20],2:[24,28,22,19,null,null,null]},"2024::Benny::PJ Washington":{0:[11,18,10,10,2,14,null],1:[10,29,27,21,10,9,null],2:[13,10,16,10,12,null,null],3:[14,17,13,6,null,null,null]},"2024::Drew::Jamal Murray":{0:[22,20,22,22,32,null,null],1:[17,8,24,19,16,10,35]},"2024::Drew::Anthony Edwards":{0:[33,15,36,40,null,null,null],1:[43,27,19,44,18,27,16],2:[19,21,26,29,28,null,null]},"2024::Drew::Joel Embiid":{0:[29,34,50,27,19,39,null]},"2024::Drew::Kawhi Leonard":{0:[null,15,9,null,null,null,null]},"2024::Drew::James Harden":{0:[28,22,21,33,7,16,null]},"2024::Drew::Christian Braun":{0:[2,10,5,null,2,null,null],1:[7,2,5,11,10,2,5]},"2024::Drew::Rudy Gobert":{0:[14,18,19,9,null,null,null],1:[6,null,6,11,18,8,13],2:[12,16,9,13,9,null,null]},"2024::Drew::Paolo Banchero":{0:[24,21,31,9,39,27,38]},"2024::Ari::Shai Gilgeous-Alexander":{0:[28,33,24,24,null,null,null],1:[29,33,31,34,30,36,null]},"2024::Ari::Kristaps Porzingis":{0:[18,6,18,7,null,null,null],3:[20,12,null,null,null,null,null]},"2024::Ari::Tyrese Maxey":{0:[33,35,25,23,46,17,null]},"2024::Ari::LeBron James":{0:[27,26,26,30,30,null,null]},"2024::Ari::Karl-Anthony Towns":{0:[19,12,18,28,null,null,null],1:[20,27,14,13,23,10,23],2:[16,15,14,25,null,null,null]},"2024::Ari::Anthony Davis":{0:[32,32,33,25,17,null,null]},"2024::Ari::Tobias Harris":{0:[7,10,8,10,19,null,null]},"2024::Ari::Darius Garland":{0:[14,15,5,14,23,21,12],1:[14,14,15,30,11,null,null]}};
+const H1={"2025::BG::Alperen Sengun":{0:[26,17,15,31,15,21,8]},"2025::BG::Bennedict Mathurin":{0:[13,14,9,null,5,null,null],1:[11,19,23,null,4,null,null],2:[9,null,2,20,23,4,null],3:[5,14,27,8,7,2,24]},"2025::BG::Cade Cunningham":{0:[21,33,24,25,24,23,null]},"2025::BG::Darius Garland":{0:[27,21,null,null,null,null,null],1:[null,null,10,21,11,null,null]},"2025::BG::Jalen Green":{0:[7,38,9,8,11,12,21]},"2025::BG::Shai Gilgeous-Alexander":{0:[15,27,31,38,null,null,null],1:[33,34,18,25,31,32,35],2:[31,38,14,40,34,null,null],3:[38,34,24,35,31,21,29]},"2025::BG::Steph Curry":{0:[31,20,36,17,13,29,22],1:[13,null,null,null,null,null,null]},"2025::BG::Tyrese Haliburton":{0:[10,21,14,17,26,null,null],1:[22,19,4,21,31,null,null],2:[31,14,20,32,8,21,null],3:[14,17,22,18,4,14,9]},"2025::Benny::Austin Reaves":{0:[16,16,20,17,12,null,null]},"2025::Benny::Ivica Zubac":{0:[21,16,19,19,27,10,10]},"2025::Benny::James Harden":{0:[32,18,20,15,11,28,7]},"2025::Benny::Kristaps Porzingis":{0:[5,20,7,19,9,null,null],1:[null,8,5,7,1,4,null]},"2025::Benny::Luka Doncic":{0:[37,31,17,38,28,null,null]},"2025::Benny::OG Anunoby":{0:[23,10,22,8,19,22,null],1:[29,5,2,20,6,23,null],2:[16,16,16,22,11,24,null]},"2025::Benny::Rui Hachimura":{0:[9,11,8,23,23,null,null]},"2025::Benny::Ty Jerome":{0:[28,6,13,18,null,null,null],1:[21,2,2,7,8,null,null]},"2025::Bus::Anthony Edwards":{0:[22,25,29,43,15,null,null],1:[23,20,36,30,22,null,null],2:[18,32,30,16,19,null,null]},"2025::Bus::Franz Wagner":{0:[23,25,32,24,25,null,null]},"2025::Bus::Jalen Williams":{0:[20,24,26,23,null,null,null],1:[16,17,32,10,18,6,24],2:[19,26,13,34,19,null,null],3:[17,19,26,27,40,16,20]},"2025::Bus::Jaylen Brown":{0:[16,36,19,21,23,null,null],1:[23,20,19,20,26,20,null]},"2025::Bus::Jimmy Butler":{0:[25,3,null,27,8,27,20],1:[20,17,33,14,17,null,null]},"2025::Bus::Karl Anthony-Towns":{0:[23,10,31,27,17,10,null],1:[14,21,21,23,19,21,null],2:[35,20,24,24,24,22,null]},"2025::Bus::Mikal Bridges":{0:[8,10,20,8,17,25,null],1:[8,14,12,23,9,22,null],2:[16,20,15,17,12,15,null]},"2025::Bus::Myles Turner":{0:[19,15,6,23,21,null,null],1:[13,23,15,20,10,null,null],2:[14,16,19,13,5,11,null],3:[15,16,9,12,13,3,6]},"2025::Drew::Evan Mobley":{0:[9,20,19,17,null,null,null],1:[20,null,18,10,24,null,null]},"2025::Drew::Jarrett Allen":{0:[12,9,22,14,null,null,null],1:[12,22,19,2,9,null,null]},"2025::Drew::Jayson Tatum":{0:[17,null,36,37,35,null,null],1:[23,13,22,42,null,null,null]},"2025::Drew::Josh Hart":{0:[13,10,6,14,15,13,null],1:[14,23,10,6,24,10,null],2:[8,6,8,12,12,4,null]},"2025::Drew::Kawhi Leonard":{0:[22,39,21,24,20,27,22]},"2025::Drew::Norman Powell":{0:[12,13,20,22,12,24,9]},"2025::Drew::Pascal Siakam":{0:[25,24,28,12,10,null,null],1:[17,12,18,11,21,null,null],2:[27,39,17,30,15,31,null],3:[19,15,21,20,28,16,16]},"2025::Drew::Poalo Banchero":{0:[36,32,29,31,19,null,null]},"2025::Goo::Deandre Hunter":{0:[null,12,21,19,null,null,null],1:[11,null,8,5,12,null,null]},"2025::Goo::Derrick White":{0:[30,17,16,18,5,null,null],1:[19,20,17,23,34,8,null]},"2025::Goo::Donovan Mitchell":{0:[30,30,13,22,null,null,null],1:[33,48,43,12,35,null,null]},"2025::Goo::Isaiah Joe":{0:[6,7,10,11,null,null,null],1:[null,14,2,1,null,2,5],2:[7,null,2,5,11,null,null],3:[5,2,5,2,6,null,11]},"2025::Goo::Jalen Brunson":{0:[34,37,30,32,16,40,null],1:[29,17,27,39,22,23,null],2:[43,36,23,31,32,19,null]},"2025::Goo::Jrue Holiday":{0:[9,11,null,null,null,null,null],1:[16,10,8,4,14,4,null]},"2025::Goo::Luguentz Dort":{0:[12,8,2,4,null,null,null],1:[14,12,3,6,12,10,6],2:[5,9,6,4,12,null,null],3:[15,3,12,6,9,3,9]},"2025::Goo::Payton Pritchard":{0:[19,14,3,null,10,null,null],1:[13,9,23,12,17,11,null]},"2025::Lucas::Aaron Wiggins":{0:[21,8,null,9,null,null,null],1:[5,10,7,11,3,2,8],2:[2,null,5,null,null,null,null],3:[3,18,null,1,14,5,null]},"2025::Lucas::Al Horford":{0:[5,9,6,6,9,null,null],1:[7,4,15,5,12,10,null]},"2025::Lucas::Chet Holmgem":{0:[19,20,24,11,null,null,null],1:[12,15,18,8,14,19,13],2:[15,22,10,21,22,null,null],3:[6,15,20,14,9,4,18]},"2025::Lucas::Giannis Antetokounmpo":{0:[36,34,37,28,30,null,null]},"2025::Lucas::Isaiah Hartenstein":{0:[14,6,5,11,null,null,null],1:[12,14,10,8,15,8,10],2:[12,6,6,2,8,null,null],3:[9,3,4,2,4,10,7]},"2025::Lucas::Jamal Murray":{0:[21,23,23,13,43,21,16],1:[21,14,27,17,28,25,13]},"2025::Lucas::Lebron James":{0:[19,21,38,27,22,null,null]},"2025::Lucas::Nikola Jokic":{0:[29,26,23,36,13,25,16],1:[42,17,20,27,44,29,20]}};
+
+function pid(s,m,p){return`${s}::${m}::${p}`;}
+function iS(){const s={};Object.entries(SN).forEach(([z,ms])=>{ms.forEach(m=>{m.players.forEach(p=>{const id=pid(z,m.name,p.name);s[id]={};ROUNDS.forEach((_,ri)=>{s[id][ri]=Array(MG).fill(null);});});});});return s;}
+function aH(s){Object.entries(H2).forEach(([k,r])=>{if(s[k])Object.entries(r).forEach(([ri,g])=>{s[k][parseInt(ri)]=g;});});Object.entries(H1).forEach(([k,r])=>{if(s[k])Object.entries(r).forEach(([ri,g])=>{s[k][parseInt(ri)]=g;});});return s;}
+function mS(b,sv){const m={...b};Object.keys(sv).forEach(k=>{if(m[k]){m[k]={...m[k]};Object.keys(sv[k]).forEach(ri=>{if(m[k][ri]!==undefined)m[k][ri]=sv[k][ri];});}});return m;}
+function rT(sc,id,ri){if(!sc[id]?.[ri])return 0;return sc[id][ri].reduce((a,v)=>a+(v||0),0);}
+function tP(sc,id){return ROUNDS.reduce((t,_,ri)=>t+rT(sc,id,ri),0);}
+function mT(sc,sz,mg){return mg.players.reduce((t,p)=>t+tP(sc,pid(sz,mg.name,p.name)),0);}
+function gt(n){return T[n]||{a:"??",c:"#444",c2:"#888"};}
+
+function Jersey({team,name,size=38}){
+  const t=gt(team);const num=JN[name]??"?";const ns=String(num);
+  const w=size;const h=size*1.22;
+  const uid=`j${(name||"").split("").reduce((a,c)=>a+c.charCodeAt(0),0)}`;
+  return(
+    <svg width={w} height={h} viewBox="0 0 50 61" style={{flexShrink:0,overflow:"visible"}}>
+      <defs><linearGradient id={uid} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={t.c}/><stop offset="100%" stopColor={t.c} stopOpacity="0.55"/></linearGradient></defs>
+      {/* Outline glow */}
+      <path d="M15 3 L10 0 L4 4 L4 14 C7 11 10 10 12 10 L12 52 C12 55 14 57 17 57 L33 57 C36 57 38 55 38 52 L38 10 C40 10 43 11 46 14 L46 4 L40 0 L35 3 C33 5 29 7 25 7 C21 7 17 5 15 3 Z" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="2.5"/>
+      {/* Tank body */}
+      <path d="M15 3 L10 0 L4 4 L4 14 C7 11 10 10 12 10 L12 52 C12 55 14 57 17 57 L33 57 C36 57 38 55 38 52 L38 10 C40 10 43 11 46 14 L46 4 L40 0 L35 3 C33 5 29 7 25 7 C21 7 17 5 15 3 Z" fill={`url(#${uid})`}/>
+      {/* Scoop neckline */}
+      <path d="M15 3 C17 5 21 7 25 7 C29 7 33 5 35 3" fill="#0a0a0f" stroke="rgba(255,255,255,0.15)" strokeWidth="0.6" opacity="0.85"/>
+      {/* Side stripes */}
+      <rect x="12" y="13" width="1.8" height="37" rx="0.8" fill={t.c2} opacity="0.45"/>
+      <rect x="36.2" y="13" width="1.8" height="37" rx="0.8" fill={t.c2} opacity="0.45"/>
+      {/* Team abbrev */}
+      <text x="25" y="25" textAnchor="middle" fontFamily="'Oswald',sans-serif" fontSize="7.5" fontWeight="600" fill={t.c2} opacity="0.9" letterSpacing="1">{t.a}</text>
+      {/* Number */}
+      <text x="25" y={ns.length>=2?"45":"46"} textAnchor="middle" fontFamily="'Oswald',sans-serif" fontSize={ns.length>=2?"16":"19"} fontWeight="700" fill="#fff" opacity="0.95">{num}</text>
+    </svg>
+  );
+}
+function Medal({p}){
+  if(p===1)return <span style={{fontSize:22,width:32,textAlign:"center",display:"inline-block",filter:"drop-shadow(0 2px 6px rgba(255,215,0,0.5))"}}>🥇</span>;
+  if(p===2)return <span style={{fontSize:22,width:32,textAlign:"center",display:"inline-block"}}>🥈</span>;
+  if(p===3)return <span style={{fontSize:22,width:32,textAlign:"center",display:"inline-block"}}>🥉</span>;
+  return <span style={{fontSize:14,opacity:0.25,fontWeight:800,width:32,textAlign:"center",display:"inline-block"}}>#{p}</span>;
+}
+const css=`@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0b0c14;--card:rgba(255,255,255,0.03);--card2:rgba(255,255,255,0.06);--bdr:rgba(255,255,255,0.07);--bdr2:rgba(255,255,255,0.12);--t1:#eeeef5;--t2:rgba(238,238,245,0.5);--t3:rgba(238,238,245,0.22);--acc:#D4A843;--glow:rgba(212,168,67,0.3);--navy:#1a2744}
+body{background:var(--bg)!important}
+input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}input[type="number"]{-moz-appearance:textfield}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{from{opacity:0;transform:scale(0.85)}to{opacity:1;transform:scale(1)}}
+.row{transition:all .2s;cursor:pointer}.row:hover{background:var(--card2)!important;border-color:var(--bdr2)!important;transform:translateX(3px)}
+.sinp{transition:all .2s}.sinp:focus{border-color:var(--acc)!important;box-shadow:0 0 12px var(--glow);background:rgba(212,168,67,0.06)!important}
+.sbtn{transition:all .2s}.sbtn:hover{background:rgba(255,255,255,0.08)!important}
+.sbtn.on{background:linear-gradient(135deg,var(--navy),#243554)!important;color:var(--acc)!important;font-weight:700!important;box-shadow:0 0 16px rgba(26,39,68,0.5)}
+.bk{transition:all .15s;opacity:0.5}.bk:hover{opacity:1;transform:translateX(-2px)}`;
+
+function App(){
+  const[sc,setSc]=useState(null);const[ld,setLd]=useState(true);
+  const[sn,setSn]=useState("2026");const[vw,setVw]=useState("lb");
+  const[sm,setSm]=useState(null);const[sp,setSp]=useState(null);
+  const[dr,setDr]=useState(false);const sr=useRef(null);
+
+  useEffect(()=>{(async()=>{const b=iS();try{const r=await window.storage.get("hw-v7");if(r?.value)setSc(aH(mS(b,JSON.parse(r.value))));else setSc(aH(b));}catch{setSc(aH(b));}setLd(false);})();},[]);
+  useEffect(()=>{if(!dr||!sc)return;if(sr.current)clearTimeout(sr.current);sr.current=setTimeout(async()=>{try{const c={};Object.entries(sc).forEach(([k,r])=>{if(k.startsWith("2026::")&&Object.values(r).some(g=>g.some(v=>v!==null)))c[k]=r;});await window.storage.set("hw-v7",JSON.stringify(c));}catch(e){console.error(e);}setDr(false);},600);return()=>{if(sr.current)clearTimeout(sr.current)};},[dr,sc]);
+  const upd=useCallback((id,ri,gi,val)=>{setSc(p=>{const n={...p,[id]:{...p[id],[ri]:[...p[id][ri]]}};n[id][ri][gi]=val===""||val===null?null:Number(val);return n;});setDr(true);},[]);
+
+  if(ld||!sc)return(<div style={{display:"flex",alignItems:"center",justifyContent:"center",height:"100vh",background:"var(--bg)",color:"var(--t1)",fontFamily:"Oswald,sans-serif"}}><div style={{textAlign:"center"}}><div style={{fontSize:40,marginBottom:12}}>🏀</div><div style={{fontSize:13,letterSpacing:4,textTransform:"uppercase",opacity:0.5}}>Loading...</div></div></div>);
+
+  const mgrs=SN[sn];const ranked=[...mgrs].map(m=>({...m,total:mT(sc,sn,m)})).sort((a,b)=>b.total-a.total);
+  const sw=s=>{setSn(s);setVw("lb");setSm(null);setSp(null);};
+  const isLocked=sn!=="2026";
+
+  if(vw==="entry"&&sp&&sm){
+    const id=pid(sn,sm.name,sp.name);const ps=sc[id]||{};const tm=gt(sp.team);const tp=tP(sc,id);
+    return(<><style>{css}</style><div style={{fontFamily:"'Barlow',sans-serif",maxWidth:600,margin:"0 auto",padding:"16px 16px 60px",color:"var(--t1)",background:"var(--bg)",minHeight:"100vh"}}>
+      <Top sn={sn} sw={sw}/>
+      <button className="bk" onClick={()=>setVw("mgr")} style={{background:"none",border:"none",color:"var(--t1)",fontSize:13,cursor:"pointer",padding:"8px 0",marginBottom:8,fontFamily:"'Barlow Condensed',sans-serif"}}>← {sm.name}</button>
+      <div style={{background:`linear-gradient(135deg,${tm.c}15,transparent)`,border:`1px solid ${tm.c}30`,borderRadius:16,padding:20}}>
+        <div style={{display:"flex",alignItems:"center",gap:14,marginBottom:20,paddingBottom:16,borderBottom:`1px solid ${tm.c}18`}}>
+          <Jersey team={sp.team} name={sp.name} size={52}/>
+          <div style={{flex:1}}><div style={{fontFamily:"'Oswald',sans-serif",fontSize:22,fontWeight:700}}>{sp.name}</div><div style={{fontSize:12,color:"var(--t2)",fontWeight:600,textTransform:"uppercase",letterSpacing:1}}>{sp.team}</div></div>
+          <div style={{fontFamily:"'Oswald',sans-serif",fontSize:36,fontWeight:700,color:"var(--acc)",textShadow:"0 0 30px var(--glow)",animation:"pop 0.4s ease"}}>{tp}</div>
+        </div>
+        {ROUNDS.map((rd,ri)=>{const gm=ps[ri]||Array(MG).fill(null);const rt=rT(sc,id,ri);return(
+          <div key={ri} style={{marginBottom:ri<3?20:0}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
+              <span style={{fontFamily:"'Oswald',sans-serif",fontSize:13,fontWeight:600,textTransform:"uppercase",letterSpacing:2,color:"var(--t2)"}}>{rd}</span>
+              {rt>0&&<span style={{fontFamily:"'Oswald',sans-serif",fontSize:15,fontWeight:700,color:"var(--acc)"}}>{rt} PTS</span>}
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:8}}>
+              {gm.map((v,gi)=>(<div key={gi} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:4}}>
+                <label style={{fontSize:10,color:"var(--t3)",fontWeight:600,fontFamily:"'Barlow Condensed',sans-serif"}}>G{gi+1}</label>
+                <input className="sinp" type="number" inputMode="numeric" value={v===null?"":v} onChange={e=>{if(sn==="2026")upd(id,ri,gi,e.target.value);}} placeholder="—" readOnly={sn!=="2026"} style={{width:"100%",textAlign:"center",fontSize:18,fontWeight:700,fontFamily:"'Oswald',sans-serif",background:v!==null?`${tm.c}10`:"rgba(255,255,255,0.04)",border:`1px solid ${v!==null?tm.c+'30':'rgba(255,255,255,0.08)'}`,borderRadius:8,padding:"10px 2px",color:"var(--t1)",outline:"none"}}/>
+              </div>))}
+            </div>
+          </div>);})}
+      </div></div></>);
+  }
+
+  if(vw==="mgr"&&sm){
+    const mt=mT(sc,sn,sm);const rk=ranked.findIndex(r=>r.name===sm.name)+1;
+    return(<><style>{css}</style><div style={{fontFamily:"'Barlow',sans-serif",maxWidth:600,margin:"0 auto",padding:"16px 16px 60px",color:"var(--t1)",background:"var(--bg)",minHeight:"100vh"}}>
+      <Top sn={sn} sw={sw}/>
+      <button className="bk" onClick={()=>{setVw("lb");setSm(null);}} style={{background:"none",border:"none",color:"var(--t1)",fontSize:13,cursor:"pointer",padding:"8px 0",marginBottom:8,fontFamily:"'Barlow Condensed',sans-serif"}}>← Standings</button>
+      <div style={{background:"var(--card)",borderRadius:16,padding:"24px 20px",marginBottom:16,border:"1px solid var(--bdr)",position:"relative",overflow:"hidden"}}>
+        <div style={{position:"absolute",top:-20,right:-20,fontSize:120,opacity:0.03,fontFamily:"'Oswald',sans-serif",fontWeight:900}}>#{rk}</div>
+        <div style={{display:"flex",alignItems:"baseline",gap:12}}>
+          <Medal p={rk}/>
+          <div style={{flex:1}}><div style={{fontFamily:"'Oswald',sans-serif",fontSize:32,fontWeight:700,letterSpacing:-1}}>{sm.name}</div><div style={{fontSize:12,color:"var(--t2)",marginTop:2,fontFamily:"'Barlow Condensed',sans-serif",letterSpacing:1,textTransform:"uppercase"}}>{sm.players.length} players</div></div>
+          <div style={{fontFamily:"'Oswald',sans-serif",fontSize:44,fontWeight:700,color:"var(--acc)",textShadow:"0 0 40px var(--glow)",animation:"pop 0.5s ease"}}>{mt.toLocaleString()}</div>
+        </div>
+      </div>
+      {sm.players.length===0&&<div style={{textAlign:"center",padding:40,color:"var(--t3)",fontFamily:"'Oswald',sans-serif",fontSize:16}}>Draft not yet completed</div>}
+      <div style={{display:"flex",flexDirection:"column",gap:8}}>
+        {[...sm.players].sort((a,b)=>tP(sc,pid(sn,sm.name,b.name))-tP(sc,pid(sn,sm.name,a.name))).map((p,i)=>{
+          const id=pid(sn,sm.name,p.name);const pt=tP(sc,id);const tm=gt(p.team);
+          const rb=ROUNDS.map((_,ri)=>rT(sc,id,ri));const mx=Math.max(1,...rb);
+          return(<div key={p.name} className="row" onClick={()=>{setSp(p);setVw("entry");}} style={{background:"var(--card)",border:"1px solid var(--bdr)",borderRadius:12,padding:"12px 14px",borderLeft:`3px solid ${tm.c}`,animation:`fadeUp 0.3s ease ${i*0.05}s both`}}>
+            <div style={{display:"flex",alignItems:"center",gap:12}}>
+              <Jersey team={p.team} name={p.name} size={36}/>
+              <div style={{flex:1}}><div style={{fontFamily:"'Barlow Condensed',sans-serif",fontSize:15,fontWeight:600}}>{p.name}</div><div style={{fontSize:11,color:"var(--t2)",fontWeight:500}}>{p.team}</div></div>
+              <div style={{fontFamily:"'Oswald',sans-serif",fontSize:22,fontWeight:700,color:pt>0?"var(--acc)":"var(--t3)"}}>{pt}</div>
+            </div>
+            <div style={{display:"flex",gap:8,marginTop:10,paddingTop:8,borderTop:"1px solid var(--bdr)"}}>
+              {rb.map((rv,ri)=>(<div key={ri} style={{flex:1}}>
+                <div style={{fontSize:9,color:"var(--t3)",fontWeight:600,fontFamily:"'Barlow Condensed',sans-serif",letterSpacing:0.5}}>{["R1","QF","SF","FIN"][ri]}</div>
+                <div style={{height:4,background:"rgba(255,255,255,0.05)",borderRadius:2,overflow:"hidden",marginTop:3}}>
+                  <div style={{height:"100%",borderRadius:2,width:`${rv>0?Math.max(8,(rv/mx)*100):0}%`,background:`linear-gradient(90deg,${tm.c},${tm.c2})`,transition:"width 0.4s ease"}}/>
+                </div>
+                <div style={{fontSize:11,fontWeight:600,marginTop:2,color:rv>0?"var(--t1)":"var(--t3)",fontFamily:"'Oswald',sans-serif"}}>{rv||"—"}</div>
+              </div>))}
+            </div>
+          </div>);
+        })}
+      </div></div></>);
+  }
+
+  const mx=ranked[0]?.total||1;
+  return(<><style>{css}</style><div style={{fontFamily:"'Barlow',sans-serif",maxWidth:600,margin:"0 auto",padding:"16px 16px 60px",color:"var(--t1)",background:"var(--bg)",minHeight:"100vh"}}>
+    <Top sn={sn} sw={sw}/>
+    <div style={{textAlign:"center",marginBottom:24}}>
+      <svg width="80" height="80" viewBox="0 0 80 80" style={{margin:"0 auto",display:"block"}}>
+        <circle cx="40" cy="40" r="36" fill="none" stroke="var(--acc)" strokeWidth="3"/>
+        <circle cx="40" cy="40" r="34" fill="var(--navy)"/>
+        <circle cx="40" cy="40" r="24" fill="none" stroke="var(--acc)" strokeWidth="1.5" strokeDasharray="4 5"/>
+        <line x1="6" y1="40" x2="74" y2="40" stroke="var(--acc)" strokeWidth="1" opacity="0.5"/>
+        <path d="M40 6 C28 20 28 60 40 74" fill="none" stroke="var(--acc)" strokeWidth="1" opacity="0.5"/>
+        <path d="M40 6 C52 20 52 60 40 74" fill="none" stroke="var(--acc)" strokeWidth="1" opacity="0.5"/>
+        <text x="40" y="35" textAnchor="middle" fontFamily="'Oswald',sans-serif" fontSize="15" fontWeight="700" fill="var(--acc)" letterSpacing="2">HW</text>
+        <text x="40" y="50" textAnchor="middle" fontFamily="'Oswald',sans-serif" fontSize="8" fontWeight="500" fill="rgba(212,168,67,0.7)" letterSpacing="1">FANTASY</text>
+      </svg>
+    </div>
+    <div style={{display:"flex",flexDirection:"column",gap:6}}>
+      
+      {ranked.map((m,i)=>{
+        const pl=i+1;const pct=mx>0?(m.total/mx)*100:0;
+        const rts=ROUNDS.map((_,ri)=>m.players.reduce((a,p)=>a+rT(sc,pid(sn,m.name,p.name),ri),0));
+        return(<div key={m.name} className="row" onClick={()=>{setSm(m);setVw("mgr");}} style={{background:"var(--card)",border:"1px solid var(--bdr)",borderRadius:12,padding:"14px 16px",animation:`fadeUp 0.3s ease ${i*0.06}s both`}}>
+          <div style={{display:"flex",alignItems:"center",gap:10}}>
+            <Medal p={pl}/>
+            <div style={{flex:1}}>
+              <div style={{fontFamily:"'Oswald',sans-serif",fontSize:18,fontWeight:700,letterSpacing:-0.3}}>{m.name}</div>
+              {m.players.length>0&&<div style={{display:"flex",gap:8,marginTop:4,flexWrap:"wrap"}}>
+                {rts.map((rv,ri)=>(<span key={ri} style={{fontSize:10,fontWeight:600,color:rv>0?"var(--t2)":"var(--t3)",fontFamily:"'Barlow Condensed',sans-serif"}}>{["R1","QF","SF","FIN"][ri]}: {rv||0}</span>))}
+              </div>}
+            </div>
+            <div style={{textAlign:"right"}}>
+              <div style={{fontFamily:"'Oswald',sans-serif",fontSize:24,fontWeight:700,color:pl<=3?"var(--acc)":"var(--t1)",textShadow:pl===1?"0 0 20px var(--glow)":"none"}}>{m.total>0?m.total.toLocaleString():"—"}</div>
+              {m.total>0&&<div style={{width:90,height:4,background:"rgba(255,255,255,0.05)",borderRadius:2,overflow:"hidden",marginTop:4}}>
+                <div style={{height:"100%",borderRadius:2,width:`${pct}%`,background:"linear-gradient(90deg,var(--navy),var(--acc))",transition:"width 0.5s ease"}}/>
+              </div>}
+            </div>
+          </div>
+          {m.players.length>0&&<div style={{display:"flex",gap:4,marginTop:10,paddingTop:8,borderTop:"1px solid var(--bdr)",flexWrap:"wrap",alignItems:"center"}}>
+            {m.players.map(p=><Jersey key={p.name} team={p.team} name={p.name} size={22}/>)}
+          </div>}
+        </div>);
+      })}
+    </div>
+    <div style={{textAlign:"center",fontSize:11,color:"var(--t3)",marginTop:28,fontFamily:"'Barlow Condensed',sans-serif",letterSpacing:1}}>TAP A MANAGER TO VIEW ROSTER · TAP A PLAYER TO ENTER SCORES</div>
+  </div></>);
+}
+
+function Top({sn,sw}){
+  return(<div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20,gap:12}}>
+    <div style={{display:"flex",alignItems:"center",gap:10}}>
+      <svg width="36" height="36" viewBox="0 0 36 36" style={{flexShrink:0}}>
+        <circle cx="18" cy="18" r="16" fill="none" stroke="var(--acc)" strokeWidth="2"/>
+        <circle cx="18" cy="18" r="15" fill="var(--navy)"/>
+        <circle cx="18" cy="18" r="11" fill="none" stroke="var(--acc)" strokeWidth="1.2" strokeDasharray="2 3"/>
+        <line x1="3" y1="18" x2="33" y2="18" stroke="var(--acc)" strokeWidth="0.8" opacity="0.6"/>
+        <path d="M18 3 C12 10 12 26 18 33" fill="none" stroke="var(--acc)" strokeWidth="0.8" opacity="0.6"/>
+        <path d="M18 3 C24 10 24 26 18 33" fill="none" stroke="var(--acc)" strokeWidth="0.8" opacity="0.6"/>
+        <text x="18" y="16" textAnchor="middle" fontFamily="'Oswald',sans-serif" fontSize="7" fontWeight="700" fill="var(--acc)" letterSpacing="1.5">HW</text>
+        <text x="18" y="24" textAnchor="middle" fontFamily="'Oswald',sans-serif" fontSize="4.5" fontWeight="500" fill="rgba(212,168,67,0.7)" letterSpacing="0.5">FANTASY</text>
+      </svg>
+      <div>
+        <div style={{fontFamily:"'Oswald',sans-serif",fontSize:14,fontWeight:700,letterSpacing:1.5,textTransform:"uppercase",lineHeight:1.1,color:"var(--acc)"}}>HW Fantasy</div>
+        <div style={{fontFamily:"'Oswald',sans-serif",fontSize:14,fontWeight:700,letterSpacing:1.5,textTransform:"uppercase",lineHeight:1.1,color:"var(--t1)"}}>Playoffs</div>
+      </div>
+    </div>
+    <div style={{display:"flex",gap:3,background:"rgba(255,255,255,0.04)",borderRadius:10,padding:3}}>
+      {Object.keys(SN).map(s=>(<button key={s} className={`sbtn ${sn===s?'on':''}`} onClick={()=>sw(s)} style={{background:"transparent",border:"none",color:sn===s?"var(--acc)":"var(--t2)",padding:"5px 10px",borderRadius:7,fontSize:11,cursor:"pointer",fontFamily:"'Barlow Condensed',sans-serif",fontWeight:600,letterSpacing:0.5}}>{s}</button>))}
+    </div>
+  </div>);
+}
+
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+</body>
+</html>
